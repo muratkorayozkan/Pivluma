@@ -14,6 +14,8 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
+from pivluma import __version__
+from pivluma.audit import AuditStore, price_rows
 from pivluma.chart import PriceChart
 from pivluma.data import PriceStore, read_prices
 from pivluma.market import FX_SYMBOLS, MarketFeed, PUBLIC_SYMBOLS
@@ -324,6 +326,7 @@ class PortfolioDialog(QDialog):
                 prices = read_prices(stream)
             with closing(sqlite3.connect(self.database)) as connection:
                 PriceStore(connection).replace(symbol, prices)
+                AuditStore(connection).track(symbol, "Imported CSV", prices)
             self.load()
             self.info.setText(self.text("Closing history imported · {symbol}", symbol=symbol))
         except (OSError, sqlite3.Error, ValueError) as error:
@@ -433,6 +436,24 @@ class PortfolioDialog(QDialog):
                 marks, weights, float(capital), float(fee), self.frequency.currentData()
             )
             self.render_backtest()
+            relevant = set(assets)
+            for currency in set(assets.values()) - {self.base.currentText()}:
+                relevant.update((f"{currency}/{self.base.currentText()}", f"{self.base.currentText()}/{currency}"))
+            capture = {
+                "app": __version__, "assets": assets, "weights": weights, "base": self.base.currentText(),
+                "start": str(start), "end": str(end), "capital": float(capital), "fee": float(fee),
+                "frequency": self.frequency.currentData(),
+                "series": {symbol: price_rows(self.histories[symbol]) for symbol in sorted(relevant) if symbol in self.histories},
+            }
+            if self.database.is_absolute():
+                try:
+                    with closing(sqlite3.connect(self.database)) as connection:
+                        AuditStore(connection).save("Portfolio backtest", ", ".join(assets), capture, {
+                            "rows": [[str(day), hold, adjusted] for day, hold, adjusted in self.results],
+                            "initial_fee": self.hold_cost, "fees": self.rebalance_cost,
+                        })
+                except (sqlite3.Error, ValueError) as error:
+                    self.report(error)
         except ValueError as error:
             self.backtest_status.setText(self.text(str(error)))
 
@@ -524,6 +545,7 @@ class PortfolioDialog(QDialog):
                 if not prices:
                     raise PortfolioError("No completed closes.")
                 PortfolioStore(connection).save_history(symbol, self.feed.provider, prices)
+                AuditStore(connection).track(symbol, self.feed.provider, prices)
         except (sqlite3.Error, ValueError):
             self.failures.append(symbol)
         QTimer.singleShot(0, self, self.fetch_next)

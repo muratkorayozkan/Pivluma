@@ -4,15 +4,15 @@ Pivluma is a Windows desktop application in development for financial forecastin
 
 ![Pivluma dashboard showing the wordmark, category filter, Forecast Lab button, and sample price chart](docs/images/pivluma-dashboard.png)
 
-## Download Pivluma 0.23.0
+## Download Pivluma 0.24.0
 
 | Windows x64 package | How to use it |
 | --- | --- |
-| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.23.0/Pivluma-0.23.0-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
-| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.23.0/Pivluma-0.23.0-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
-| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.23.0/Pivluma-0.23.0-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
+| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.24.0/Pivluma-0.24.0-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
+| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.24.0/Pivluma-0.24.0-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
+| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.24.0/Pivluma-0.24.0-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
 
-The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.23.0)
+The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.24.0)
 
 ## How to read the chart
 
@@ -70,9 +70,9 @@ python -m venv .venv
 .\scripts\build-windows.ps1 -Python .\.venv\Scripts\python.exe
 ```
 
-The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.23.0-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
+The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.24.0-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
 
-To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.23.0-Windows-Setup.exe` and `dist/Pivluma-0.23.0-Windows-Setup.msi`.
+To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.24.0-Windows-Setup.exe` and `dist/Pivluma-0.24.0-Windows-Setup.msi`.
 
 ## Connect live market data
 
@@ -103,6 +103,17 @@ When llama.cpp is selected, the chart also generates a local-model projection. Y
 ## TradingView alongside a local forecast
 
 Select a symbol, then open **TradingView** in the Market Data toolbar. **Open TradingView chart** opens the instrument in your browser for price viewing. In the same Pivluma dialog, use a matching loaded series, load saved closes, or import a CSV from a source that permits model analysis. **Run llama.cpp forecast** uses the selected symbol's eligible closing history when the local model is installed. TradingView display prices remain in the browser. [TradingView terms](https://www.tradingview.com/policies/)
+
+## Analysis and data center
+
+![Data health comparing two sources on sample closes](docs/images/pivluma-data-health.png)
+
+- **Data health** lists stored sources and their last successful capture times. It distinguishes known closures from missing expected closes for supported 24/7 and NYSE calendars (full-day closures for 2026–2028). Use the calendar selector when needed. Missing dates for other calendars remain unclassified. Shared dates with at least a 0.5% price discrepancy show each source and which one the center uses. Imported CSV takes precedence. [NYSE calendar](https://www.nyse.com/trade/hours-calendars)
+- **Forecast tournament** compares llama.cpp, the statistical model and a flat-price reference on shared historical origins for one or two symbols. The default horizons are 1, 5 and 10 closes, with up to four origins each. It uses only previously archived news scores and reports matched sample counts and absolute errors normalized by the origin close. Regimes split at 2% trailing per-observation volatility.
+- **Analysis records** stores immutable input snapshots and outputs for new dashboard llama.cpp forecasts, portfolio backtests and tournament runs. Select one entry to replay the saved calculations or run the local model again from saved forecast facts. Select two entries to compare changed fields. A new inference can differ from a replay of a previously recorded response.
+- **Portfolio history** reconstructs valuations from the dated transaction journal and available closes and FX. Deposits and withdrawals are treated as start-of-day cash flows for the return index. Missing or nonpositive valuations break the index into segments. The chart shows the latest segment and can switch between value and return index. An optional benchmark is normalized to the same segment start when a price is available.
+
+![Portfolio return index and benchmark on sample data](docs/images/pivluma-portfolio-history.png)
 
 ## Portfolio & Risk Lab
 

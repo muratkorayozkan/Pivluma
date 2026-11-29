@@ -17,6 +17,8 @@ from PySide6.QtWidgets import (
 
 from pivluma import __version__
 from pivluma.analyst import answer, price_statistics
+from pivluma.audit import AuditStore, price_rows
+from pivluma.audit_ui import AuditDialog, model_identity
 from pivluma.appearance import THEMES, animations_enabled, colors_for, install_brand_font, stylesheet
 from pivluma.chart import PriceChart
 from pivluma.data import PriceStore, read_prices, sample_prices
@@ -210,6 +212,9 @@ class Dashboard(QMainWindow):
         research = self.localized_button("Research workspace")
         research.clicked.connect(self.open_research_workspace)
         forecast_controls.addWidget(research)
+        audit = self.localized_button("Analysis and data center")
+        audit.clicked.connect(self.open_audit)
+        forecast_controls.addWidget(audit)
         self.dataset = QLabel()
         self.dataset.setTextFormat(Qt.TextFormat.PlainText)
         self.dataset.setWordWrap(True)
@@ -475,6 +480,15 @@ class Dashboard(QMainWindow):
         if section and self.symbol_groups[section - 1][0] == category:
             combined = set(self.completion_model.stringList()) | set(symbols)
             self.completion_model.setStringList(sorted(combined))
+
+    def open_audit(self):
+        self.cancel_model_request()
+        self.local_model.stop_engine()
+        dialog = AuditDialog(self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
 
     def open_portfolio(self):
         dialog = PortfolioDialog(self)
@@ -1061,6 +1075,16 @@ class Dashboard(QMainWindow):
 
     def set_series(self, label, prices, symbol=""):
         self.reset_news()
+        if symbol and self.database.is_absolute() and label in {
+            "Kraken daily history", "Twelve Data daily history", "ECB daily reference rates", "Imported CSV"
+        }:
+            try:
+                with closing(sqlite3.connect(self.database)) as connection:
+                    complete = ([price for price in prices if price.day < datetime.now(timezone.utc).date()]
+                                if label == "Twelve Data daily history" else prices)
+                    AuditStore(connection).track(symbol, label, complete)
+            except sqlite3.Error:
+                pass
         self.series_source = label
         self.update_provider_credit()
         self.series_symbol = symbol
@@ -1299,6 +1323,7 @@ class Dashboard(QMainWindow):
             self.prices, self.horizon.value(), self.news_scores, self.news_source,
             self.chart.comparison_symbol, self.chart.comparison_closes,
         )
+        self.llama_facts = facts
         self.llama_source = facts["research_source"]
         self.llama_research = facts["research_evidence"]["bounded_adjustment_percent"]
         self.llama_patterns = facts["historical_patterns"]
@@ -1335,6 +1360,14 @@ class Dashboard(QMainWindow):
                         snapshot = [self.chart.llama_bounds(step) for step in range(len(self.chart.llama_forecast))]
                         store.save(self.series_symbol, latest.day, "llama.cpp", self.chart.llama_forecast,
                                    origin_close=latest.close, bands=snapshot, research_context=self.llama_context)
+                        if hasattr(self, "llama_facts"):
+                            AuditStore(connection).save("llama.cpp forecast", self.series_symbol, {
+                                "engine": model_identity(), "facts": self.llama_facts, "response": response,
+                                "horizon": self.horizon.value(), "prices": price_rows(self.prices),
+                                "price_source": self.series_source,
+                                "news_scores": {str(day): score for day, score in self.news_scores.items()},
+                                "comparison": {str(day): close for day, close in self.chart.comparison_closes.items()},
+                            }, {"path": list(self.chart.llama_forecast)})
                 except (sqlite3.Error, ValueError):
                     self.status.setText(self.text("Forecast journal unavailable."))
             self.chart.reveal()
