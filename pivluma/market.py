@@ -149,9 +149,9 @@ class MarketFeed(QObject):
     def with_provider(self, message):
         return message.replace("Twelve Data", self.provider, 1)
 
-    def start(self, symbol, key, *, history_only=False):
+    def start(self, symbol, key, *, history_only=False, reference_only=False):
         self.stop()
-        if key is None and symbol in FX_SYMBOLS:
+        if reference_only or (key is None and symbol in FX_SYMBOLS):
             self.provider = "ECB"
             request = QNetworkRequest(QUrl(ECB_HISTORY_URL))
             request.setTransferTimeout(15000)

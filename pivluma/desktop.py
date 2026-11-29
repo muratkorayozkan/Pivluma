@@ -32,6 +32,7 @@ from pivluma.localization import translate
 from pivluma.market import FX_SYMBOLS, OTHER_SYMBOLS, PUBLIC_SYMBOLS, MarketFeed
 from pivluma.news import NewsFeed, align_scores, read_news_scores
 from pivluma.patterns import historical_patterns
+from pivluma.portfolio_ui import PortfolioDialog
 from pivluma.research import research_evidence, summarize_research
 from pivluma.research_store import ResearchStore
 from pivluma.research_ui import ResearchWorkspace
@@ -184,6 +185,9 @@ class Dashboard(QMainWindow):
         self.watch_menu.aboutToShow.connect(self.populate_watchlist)
         watch_button.setMenu(self.watch_menu)
         toolbar.addWidget(watch_button)
+        portfolio = self.localized_button("Portfolio")
+        portfolio.clicked.connect(self.open_portfolio)
+        toolbar.addWidget(portfolio)
         for name, action in (("Load saved", self.load_saved), ("Import CSV", self.import_csv),
                              ("Sample data", self.show_sample)):
             button = self.localized_button(name)
@@ -471,6 +475,13 @@ class Dashboard(QMainWindow):
         if section and self.symbol_groups[section - 1][0] == category:
             combined = set(self.completion_model.stringList()) | set(symbols)
             self.completion_model.setStringList(sorted(combined))
+
+    def open_portfolio(self):
+        dialog = PortfolioDialog(self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
 
     def open_research_workspace(self):
         if not self.prices:
