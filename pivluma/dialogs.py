@@ -330,7 +330,7 @@ def tradingview_dialog(window):
         dialog.deleteLater()
 
 
-def watch_forecasts_dialog(window):
+def watch_forecasts_dialog(window, initial_symbol=None):
     dialog = _dialog(window, "Watchlist forecasts")
     dialog.resize(770, 485)
     layout = QVBoxLayout(dialog)
@@ -371,6 +371,10 @@ def watch_forecasts_dialog(window):
             window.open_watch_symbol(rows[row][0])
 
     table.cellDoubleClicked.connect(open_symbol)
+    for index, row in enumerate(rows):
+        if row[0] == initial_symbol:
+            table.selectRow(index)
+            break
     _buttons(dialog, layout, QDialogButtonBox.StandardButton.Close)
     try:
         dialog.exec()

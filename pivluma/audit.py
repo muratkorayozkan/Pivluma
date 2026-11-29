@@ -171,6 +171,11 @@ def replay_record(kind, inputs):
         rows, initial_fee, fees = simulate(marks, inputs["weights"], inputs["capital"], inputs["fee"], inputs["frequency"])
         return {"rows": [[str(day), hold, adjusted] for day, hold, adjusted in rows],
                 "initial_fee": initial_fee, "fees": fees}
+    if kind == "Statistical forecast":
+        prices = prices_from(inputs["prices"])
+        scores = {date.fromisoformat(day): score for day, score in inputs["news_scores"].items()}
+        model = analyze([price.close for price in prices], inputs["horizon"], align_scores(prices, scores) if scores else None)
+        return {"path": list(model.forecast)}
     if kind == "llama.cpp forecast":
         facts = inputs["facts"]
         path = forecast_path(inputs["response"], facts["last_close"], inputs["horizon"],

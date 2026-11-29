@@ -208,6 +208,10 @@ class ResearchWorkspace(QDialog):
         self.headlines.start(self.symbol)
 
     def show_articles(self, symbol, articles):
+        try:
+            self.window.daily_runner.archive_headlines(symbol, articles)
+        except sqlite3.Error:
+            pass
         if symbol != self.symbol:
             return
         self.articles = articles

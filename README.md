@@ -4,15 +4,15 @@ Pivluma is a Windows desktop application in development for financial forecastin
 
 ![Pivluma dashboard showing the wordmark, category filter, Forecast Lab button, and sample price chart](docs/images/pivluma-dashboard.png)
 
-## Download Pivluma 0.24.0
+## Download Pivluma 0.25.0
 
 | Windows x64 package | How to use it |
 | --- | --- |
-| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.24.0/Pivluma-0.24.0-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
-| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.24.0/Pivluma-0.24.0-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
-| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.24.0/Pivluma-0.24.0-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
+| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.0/Pivluma-0.25.0-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
+| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.0/Pivluma-0.25.0-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
+| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.0/Pivluma-0.25.0-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
 
-The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.24.0)
+The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.25.0)
 
 ## How to read the chart
 
@@ -70,9 +70,9 @@ python -m venv .venv
 .\scripts\build-windows.ps1 -Python .\.venv\Scripts\python.exe
 ```
 
-The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.24.0-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
+The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.25.0-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
 
-To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.24.0-Windows-Setup.exe` and `dist/Pivluma-0.24.0-Windows-Setup.msi`.
+To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.25.0-Windows-Setup.exe` and `dist/Pivluma-0.25.0-Windows-Setup.msi`.
 
 ## Connect live market data
 
@@ -103,6 +103,19 @@ When llama.cpp is selected, the chart also generates a local-model projection. Y
 ## TradingView alongside a local forecast
 
 Select a symbol, then open **TradingView** in the Market Data toolbar. **Open TradingView chart** opens the instrument in your browser for price viewing. In the same Pivluma dialog, use a matching loaded series, load saved closes, or import a CSV from a source that permits model analysis. **Run llama.cpp forecast** uses the selected symbol's eligible closing history when the local model is installed. TradingView display prices remain in the browser. [TradingView terms](https://www.tradingview.com/policies/)
+
+## Daily research and monitoring
+
+Open **Daily research** in the market toolbar.
+
+![Daily market brief with sample price changes, forecast outcomes, and headlines](docs/images/pivluma-daily.png)
+
+- **Daily market brief** shows watchlist changes, newly collected headlines, matured forecasts, saved-band breaches and missing closes. The first review covers the previous two days. **Mark as reviewed** updates the baseline. Double-click a headline to open its source or another row to inspect the symbol or its forecast outcomes.
+- **Multi-symbol scanner** filters saved observations by the latest absolute closing move, the volatility ratio, new headlines, band breaches, and missing data. The ratio compares the standard deviation of the last five returns with the earlier returns in a rolling window of up to 20 returns. Name and save reusable filters. Manual refresh fetches closing data and headlines for up to 20 watchlist symbols per run. Headlines depend on GDELT availability.
+- **Scheduled analyses** opt in to a daily Windows-local time with up to five watchlist symbols. The app must be open, and a missed run can start later on the same day. It refreshes available closes and headlines, uses eligible archived news scores, and writes forecasts to both the forecast journal and analysis records. It uses the local llama.cpp model when installed and the statistical model otherwise. It reports skipped symbols, provider failures, and delays behind open analysis. Saved, recent history can still be used when a provider cannot refresh.
+- **Portfolio change report** reconciles the difference between end-of-day portfolio values. For opening holdings price impact is measured at the opening exchange rate, then FX impact at the closing asset price. Interval trades are measured against the end mark using the recorded execution rate. Fees and external cash movements are separate. The app lists unavailable marks, and a complete report can be exported to XLSX.
+
+![Portfolio change attributed to price, FX, trades, fees, and external cash flows](docs/images/pivluma-portfolio-change.png)
 
 ## Analysis and data center
 

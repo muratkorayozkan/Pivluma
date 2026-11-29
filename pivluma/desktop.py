@@ -21,6 +21,8 @@ from pivluma.audit import AuditStore, price_rows
 from pivluma.audit_ui import AuditDialog, model_identity
 from pivluma.appearance import THEMES, animations_enabled, colors_for, install_brand_font, stylesheet
 from pivluma.chart import PriceChart
+from pivluma.daily_runner import DailyRunner
+from pivluma.daily_ui import DailyDialog
 from pivluma.data import PriceStore, read_prices, sample_prices
 from pivluma.dialogs import about_dialog, axis_dialog, history_dialog, settings_dialog, shortcuts_dialog, tradingview_dialog, watch_forecasts_dialog
 from pivluma.export import write_forecast
@@ -190,6 +192,9 @@ class Dashboard(QMainWindow):
         portfolio = self.localized_button("Portfolio")
         portfolio.clicked.connect(self.open_portfolio)
         toolbar.addWidget(portfolio)
+        daily = self.localized_button("Daily research")
+        daily.clicked.connect(self.open_daily)
+        toolbar.addWidget(daily)
         for name, action in (("Load saved", self.load_saved), ("Import CSV", self.import_csv),
                              ("Sample data", self.show_sample)):
             button = self.localized_button(name)
@@ -425,6 +430,8 @@ class Dashboard(QMainWindow):
         self.quote_timer.timeout.connect(self.update_quote)
         self.quote_timer.start()
         self.watch_alerts = WatchAlerts(self)
+        self.analysis_dialog_open = False
+        self.daily_runner = DailyRunner(self)
         self.show_sample()
         self.change_theme(self.theme)
 
@@ -481,14 +488,17 @@ class Dashboard(QMainWindow):
             combined = set(self.completion_model.stringList()) | set(symbols)
             self.completion_model.setStringList(sorted(combined))
 
-    def open_audit(self):
-        self.cancel_model_request()
-        self.local_model.stop_engine()
-        dialog = AuditDialog(self)
+    def open_daily(self):
+        dialog = DailyDialog(self)
         try:
             dialog.exec()
         finally:
             dialog.deleteLater()
+
+    def open_audit(self):
+        self.cancel_model_request()
+        self.local_model.stop_engine()
+        self.open_analysis_dialog(AuditDialog(self))
 
     def open_portfolio(self):
         dialog = PortfolioDialog(self)
@@ -503,11 +513,7 @@ class Dashboard(QMainWindow):
             return
         self.cancel_model_request()
         self.local_model.stop_engine()
-        dialog = ResearchWorkspace(self)
-        try:
-            dialog.exec()
-        finally:
-            dialog.deleteLater()
+        self.open_analysis_dialog(ResearchWorkspace(self))
 
     def open_forecast_lab(self):
         if not self.prices or self.chart.result is None:
@@ -515,10 +521,14 @@ class Dashboard(QMainWindow):
             return
         self.cancel_model_request()
         self.local_model.stop_engine()
-        dialog = ForecastLab(self)
+        self.open_analysis_dialog(ForecastLab(self))
+
+    def open_analysis_dialog(self, dialog):
+        self.analysis_dialog_open = True
         try:
             dialog.exec()
         finally:
+            self.analysis_dialog_open = False
             dialog.deleteLater()
 
     def activate_existing(self):
@@ -1241,6 +1251,7 @@ class Dashboard(QMainWindow):
         self.reply.setText(self.model_calculation + "\n\n" + explanation)
 
     def closeEvent(self, event):
+        self.daily_runner.stop()
         self.watch_alerts.timer.stop()
         self.watch_alerts.market.stop()
         self.watch_alerts.tray.hide()
@@ -1444,6 +1455,7 @@ def main():
     window.settings = settings
     window.watchlist = settings.value("watchlist", [], type=list)
     window.watch_alerts.load()
+    window.daily_runner.load()
     window.change_theme(settings.value("theme", "dark-blue", type=str))
     window.set_cloud_access(settings.value("cloud_url", "", type=str), "")
     window.restore_analyst_model()

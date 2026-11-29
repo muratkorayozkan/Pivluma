@@ -91,6 +91,7 @@ class WatchAlerts(QObject):
         if symbol not in self.window.watchlist or not self.config.get(symbol, {}).get("news"):
             return
         try:
+            self.window.daily_runner.archive_headlines(symbol, articles)
             events = [hashlib.sha256(article.url.encode()).hexdigest() for article in articles]
             with closing(sqlite3.connect(self.window.database)) as connection:
                 new, known = ResearchStore(connection).register_events(symbol, "news", events)

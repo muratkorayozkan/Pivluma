@@ -49,10 +49,13 @@ class HeadlineFeed(QObject):
         self.pending = None
         self.cache = {}
 
-    def start(self, symbol):
+    def cancel(self):
         if self.pending is not None:
             reply, self.pending = self.pending, None
             reply.abort()
+
+    def start(self, symbol):
+        self.cancel()
         query_text = QUERIES.get(symbol) or (
             QUERIES.get(symbol.split("/", 1)[0]) if symbol.endswith(("/USD", "/EUR")) else None
         )
