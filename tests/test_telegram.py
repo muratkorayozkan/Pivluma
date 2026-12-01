@@ -7,7 +7,7 @@ from unittest.mock import patch
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QWidget
 
-from pivluma.telegram import KEY, Telegram, paired_chat, result_status
+from pivluma.telegram import KEY, Telegram, paired_chat, pairing_link, result_status
 
 
 class TelegramTests(unittest.TestCase):
@@ -22,6 +22,12 @@ class TelegramTests(unittest.TestCase):
                            update("group","/start secret",-7)]}
         self.assertEqual(paired_chat(payload,"/start secret"),5)
         self.assertIsNone(paired_chat(payload,"/start wrong"))
+        self.assertEqual(paired_chat({"result":[update("private","secret",9)]},"/start secret"),9)
+        self.assertEqual(paired_chat({"result":[update("private"," /start   secret ",9)]},"/start secret"),9)
+        self.assertIsNone(paired_chat({"result":[update("private","/start",9)]},"/start secret"))
+        link = pairing_link({"result":{"username":"pivluma_test_bot"}},"pivluma_example")
+        self.assertEqual(link.toString(),"https://t.me/pivluma_test_bot?start=pivluma_example")
+        self.assertIsNone(pairing_link({"result":{"username":"other.com/test"}},"pivluma_example"))
         self.assertTrue(result_status(429,{}))
         self.assertEqual(result_status(200,{"ok":True}),"")
 

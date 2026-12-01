@@ -1,6 +1,12 @@
 """Simplified Chinese desktop translations."""
 
 CHINESE = {
+    'Open correct bot in Telegram': '在 Telegram 打开正确的机器人',
+    'Copy pairing command': '复制配对命令',
+    'Telegram did not return the bot username.': 'Telegram 未返回机器人用户名。',
+    'Press Start in the bot chat, then select Find my Telegram chat.': '在机器人聊天中点击开始，再选择查找我的 Telegram 聊天。',
+    "Could not open Telegram. Use the copied command in the bot's private chat.": '无法打开 Telegram。请在机器人的私聊中发送复制的命令。',
+    'Pairing code not found. Open the correct bot or send the copied command in its private chat.': '未找到配对代码。请打开正确的机器人，或在其私聊中发送复制的命令。',
     'Phone notifications': '手机通知',
     'Telegram bot token': 'Telegram 机器人令牌',
     'Create a dedicated bot with BotFather. Open the bot in Telegram and send the code below.': '通过 BotFather 创建专用机器人。在 Telegram 打开机器人并发送下方代码。',

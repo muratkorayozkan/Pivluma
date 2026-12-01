@@ -9,9 +9,10 @@ from ctypes import wintypes
 from time import monotonic
 
 from PySide6.QtCore import QObject, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QPushButton,
+    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QPushButton,
 )
 
 KEY = "phone/telegram"
@@ -52,11 +53,22 @@ def dpapi(data, protect):
         ctypes.memset(buffer, 0, len(data))
 
 
+def pairing_link(payload, code):
+    result = payload.get("result")
+    username = result.get("username", "") if isinstance(result, dict) else ""
+    if not isinstance(username, str) or not re.fullmatch(r"[A-Za-z0-9_]{5,32}", username):
+        return None
+    return QUrl(f"https://t.me/{username}?start={code}")
+
+
 def paired_chat(payload, code):
+    nonce = code.removeprefix("/start ")
     for update in reversed(payload.get("result", [])):
         message = update.get("message", {})
         chat = message.get("chat", {})
-        if (chat.get("type") == "private" and message.get("text", "").strip() == code
+        parts = message.get("text", "").split()
+        exact = parts == [nonce] or parts == ["/start", nonce]
+        if (chat.get("type") == "private" and exact
                 and type(chat.get("id")) is int and chat["id"] > 0):
             return chat["id"]
     return None
@@ -119,7 +131,7 @@ class Telegram(QObject):
             reply.abort()
 
     def request(self, token, method, data, callback):
-        if not TOKEN.fullmatch(token) or method not in {"getUpdates", "sendMessage"}:
+        if not TOKEN.fullmatch(token) or method not in {"getMe", "getUpdates", "sendMessage"}:
             callback("Enter a valid Telegram bot token.", {})
             return
         if monotonic() < self.retry_at:
@@ -186,6 +198,9 @@ def phone_dialog(window, parent):
     command = QLineEdit(code)
     command.setReadOnly(True)
     form.addRow(window.text("Pairing code"), command)
+    launch = QPushButton(window.text("Open correct bot in Telegram"))
+    copy = QPushButton(window.text("Copy pairing command"))
+    form.addRow(launch, copy)
     pair = QPushButton(window.text("Find my Telegram chat"))
     form.addRow(pair)
     enabled = QCheckBox(window.text("Enable Telegram notifications"))
@@ -212,6 +227,24 @@ def phone_dialog(window, parent):
         if not closed:
             status.setText(window.text(message))
 
+    def open_bot():
+        entered = token.text().strip() or paired.get("token", "")
+        launch.setEnabled(False)
+
+        def checked(error, payload):
+            if closed:
+                return
+            launch.setEnabled(True)
+            link = pairing_link(payload, code.removeprefix("/start ")) if not error else None
+            if link is None:
+                show_status(error or "Telegram did not return the bot username.")
+            elif QDesktopServices.openUrl(link):
+                show_status("Press Start in the bot chat, then select Find my Telegram chat.")
+            else:
+                show_status("Could not open Telegram. Use the copied command in the bot's private chat.")
+
+        telegram.request(entered, "getMe", {}, checked)
+
     def pair_chat():
         entered = token.text().strip() or paired.get("token", "")
         pair.setEnabled(False)
@@ -227,7 +260,7 @@ def phone_dialog(window, parent):
                 return
             chat = paired_chat(payload, code)
             if chat is None:
-                show_status("Pairing code not found. Send it to your bot, then try again.")
+                show_status("Pairing code not found. Open the correct bot or send the copied command in its private chat.")
                 return
             paired.update(token=entered, chat=chat)
             show_status("Telegram chat paired.")
@@ -262,6 +295,8 @@ def phone_dialog(window, parent):
         enabled.setChecked(False)
         show_status("Connection will be removed when you save.")
 
+    launch.clicked.connect(open_bot)
+    copy.clicked.connect(lambda: QApplication.clipboard().setText(code))
     pair.clicked.connect(pair_chat)
     test.clicked.connect(test_message)
     remove.clicked.connect(forget)

@@ -6,15 +6,15 @@ Pivluma is a Windows desktop application in development for financial forecastin
 
 [View the static dashboard screenshot](docs/images/pivluma-dashboard.png)
 
-## Download Pivluma 0.26.0
+## Download Pivluma 0.26.1
 
 | Windows x64 package | How to use it |
 | --- | --- |
-| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.26.0/Pivluma-0.26.0-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
-| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.26.0/Pivluma-0.26.0-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
-| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.26.0/Pivluma-0.26.0-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
+| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.26.1/Pivluma-0.26.1-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
+| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.26.1/Pivluma-0.26.1-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
+| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.26.1/Pivluma-0.26.1-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
 
-The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.26.0)
+The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.26.1)
 
 ## How to read the chart
 
@@ -72,9 +72,9 @@ python -m venv .venv
 .\scripts\build-windows.ps1 -Python .\.venv\Scripts\python.exe
 ```
 
-The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.26.0-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
+The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.26.1-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
 
-To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.26.0-Windows-Setup.exe` and `dist/Pivluma-0.26.0-Windows-Setup.msi`.
+To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.26.1-Windows-Setup.exe` and `dist/Pivluma-0.26.1-Windows-Setup.msi`.
 
 ## Connect live market data
 
@@ -108,7 +108,7 @@ Select a symbol, then open **TradingView** in the Market Data toolbar. **Open Tr
 
 ## Telegram phone notifications
 
-Open **Settings → Phone notifications**. Create a dedicated bot using Telegram's BotFather and enter its token in Pivluma. Open the bot's private chat on your phone, send the exact pairing command shown in Pivluma, then select **Find my Telegram chat**. Send a test notification before enabling the event types you want. Save the settings.
+Open **Settings → Phone notifications**. Create a dedicated bot using Telegram's BotFather and enter its token in Pivluma. Select **Open correct bot in Telegram** and press **Start** in the chat, then select **Find my Telegram chat** in Pivluma. You can also copy the pairing command and send it in your bot's private chat on your phone. Keep the Pivluma settings window open until the chat is paired. Send a test notification before enabling the event types you want. Save the settings.
 
 The bot token and chat ID are protected by Windows DPAPI for the current Windows account. Pivluma sends only the chosen alert text to Telegram. Watchlist alerts must also be enabled for the relevant symbols. Scheduled analysis notices apply to scheduled runs. New alerts require Pivluma to be open with an internet connection. An API acceptance message confirms Telegram accepted the request. Phone presentation depends on the Telegram app and system notification settings. [Telegram bot setup](https://core.telegram.org/bots/tutorial)
 

@@ -3,6 +3,12 @@
 from pivluma.chinese import CHINESE
 
 TURKISH = {
+    'Open correct bot in Telegram': 'Doğru botu Telegram’da aç',
+    'Copy pairing command': 'Eşleştirme komutunu kopyala',
+    'Telegram did not return the bot username.': 'Telegram bot kullanıcı adını döndürmedi.',
+    'Press Start in the bot chat, then select Find my Telegram chat.': 'Bot sohbetinde Başlat’a basın, ardından Telegram sohbetimi bul’u seçin.',
+    "Could not open Telegram. Use the copied command in the bot's private chat.": 'Telegram açılamadı. Kopyaladığınız komutu botun özel sohbetine gönderin.',
+    'Pairing code not found. Open the correct bot or send the copied command in its private chat.': 'Eşleştirme kodu bulunamadı. Doğru botu açın veya kopyaladığınız komutu botun özel sohbetine gönderin.',
     'Phone notifications': 'Telefon bildirimleri',
     'Telegram bot token': 'Telegram bot anahtarı',
     'Create a dedicated bot with BotFather. Open the bot in Telegram and send the code below.': 'BotFather ile ayrı bir bot oluşturun. Telegram’da botu açıp aşağıdaki kodu gönderin.',
