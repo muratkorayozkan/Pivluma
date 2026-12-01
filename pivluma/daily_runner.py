@@ -127,6 +127,10 @@ class DailyRunner(QObject):
                 try:
                     with closing(sqlite3.connect(self.window.database)) as connection:
                         DailyStore(connection).finish(self.job, self.details)
+                    saved = sum(status in {"Local forecast saved", "Statistical forecast saved"} for _, status in self.details)
+                    self.window.telegram.send("daily", self.window.text(
+                        "Daily analysis finished · {count} forecasts saved", count=saved
+                    ))
                 except sqlite3.Error:
                     self.report("Daily settings unavailable.")
             self.job = None

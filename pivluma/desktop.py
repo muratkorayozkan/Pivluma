@@ -44,6 +44,7 @@ from pivluma.single_instance import SingleInstance
 from pivluma.symbol_catalog import SymbolCatalog
 from pivluma.update_ui import UpdateController
 from pivluma.watch_alerts import WatchAlerts
+from pivluma.telegram import Telegram
 
 
 MAX_HORIZON = 120
@@ -429,6 +430,7 @@ class Dashboard(QMainWindow):
         self.quote_timer = QTimer(self, interval=5000)
         self.quote_timer.timeout.connect(self.update_quote)
         self.quote_timer.start()
+        self.telegram = Telegram(self)
         self.watch_alerts = WatchAlerts(self)
         self.analysis_dialog_open = False
         self.daily_runner = DailyRunner(self)
@@ -1252,6 +1254,7 @@ class Dashboard(QMainWindow):
 
     def closeEvent(self, event):
         self.daily_runner.stop()
+        self.telegram.cancel()
         self.watch_alerts.timer.stop()
         self.watch_alerts.market.stop()
         self.watch_alerts.tray.hide()
@@ -1453,6 +1456,7 @@ def main():
     application.setWindowIcon(window.windowIcon())
     settings = QSettings("Pivluma", "Pivluma")
     window.settings = settings
+    window.telegram.load()
     window.watchlist = settings.value("watchlist", [], type=list)
     window.watch_alerts.load()
     window.daily_runner.load()

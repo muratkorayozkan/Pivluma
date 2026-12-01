@@ -61,9 +61,10 @@ class WatchAlerts(QObject):
             elif key or symbol in FX_SYMBOLS:
                 self.market.start(symbol, key, history_only=True)
 
-    def notify(self, message):
+    def notify(self, message, kind):
         window = self.window
         window.statusBar().showMessage(message, 15000)
+        window.telegram.send(kind, message)
         if QSystemTrayIcon.isSystemTrayAvailable() and QSystemTrayIcon.supportsMessages():
             self.tray.setIcon(window.windowIcon())
             self.tray.show()
@@ -85,7 +86,7 @@ class WatchAlerts(QObject):
         if previous is not None and above != previous and now - self.last_crossing.get(symbol, -60) >= 60:
             self.last_crossing[symbol] = now
             self.notify(self.window.text("Price threshold crossed · {symbol} · {price:.8g} · Level {level:.8g}",
-                                         symbol=symbol, price=value, level=threshold))
+                                         symbol=symbol, price=value, level=threshold), "price")
 
     def receive_headlines(self, symbol, articles):
         if symbol not in self.window.watchlist or not self.config.get(symbol, {}).get("news"):
@@ -96,7 +97,7 @@ class WatchAlerts(QObject):
             with closing(sqlite3.connect(self.window.database)) as connection:
                 new, known = ResearchStore(connection).register_events(symbol, "news", events)
             if known and new:
-                self.notify(self.window.text("New headlines · {symbol} · {count}", symbol=symbol, count=len(new)))
+                self.notify(self.window.text("New headlines · {symbol} · {count}", symbol=symbol, count=len(new)), "news")
         except sqlite3.Error:
             return
 
@@ -121,7 +122,7 @@ class WatchAlerts(QObject):
                 )
             if new:
                 self.notify(self.window.text("Closing price outside forecast band · {symbol} · {date} · {count}",
-                                             symbol=symbol, date=latest.day, count=len(new)))
+                                             symbol=symbol, date=latest.day, count=len(new)), "band")
         except (sqlite3.Error, ValueError):
             return
 

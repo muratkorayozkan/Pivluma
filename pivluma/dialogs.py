@@ -22,6 +22,7 @@ from pivluma.lab import ForecastStore
 from pivluma.local_assets import ready, supported
 from pivluma.local_model import LOCAL_MODEL
 from pivluma.model_download import DownloadDialog
+from pivluma.telegram import phone_dialog
 from pivluma.tradingview import tradingview_url
 from pivluma.updates import ROOT
 
@@ -76,6 +77,10 @@ def settings_dialog(window):
 
     download.clicked.connect(download_model)
     form.addRow(download)
+    phone = QPushButton(window.text("Phone notifications"))
+    phone.setEnabled(sys.platform == "win32" and window.settings is not None)
+    phone.clicked.connect(lambda: phone_dialog(window, dialog))
+    form.addRow(phone)
     _buttons(dialog, form, QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
     if dialog.exec() == QDialog.DialogCode.Accepted:
         window.change_theme(themes.currentData())
