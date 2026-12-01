@@ -40,6 +40,11 @@ class DailyStore:
             self.connection.execute("INSERT OR REPLACE INTO daily_settings VALUES (?,?)", (key, json.dumps(value)))
 
     def review(self, stamp, snapshot):
+        previous = self.setting("review_snapshot", {})
+        for symbol, current in snapshot.items():
+            prior = previous.get(symbol, {})
+            if prior.get("close") is not None and (current.get("close") is None or current["date"] < prior["date"]):
+                current.update(date=prior["date"], close=prior["close"])
         with self.connection:
             self.connection.executemany("INSERT OR REPLACE INTO daily_settings VALUES (?,?)", (
                 ("last_review", json.dumps(stamp)), ("review_snapshot", json.dumps(snapshot))
@@ -188,7 +193,9 @@ def scan_rows(connection, symbols, review, today, snapshot=None):
         earlier = (snapshot or {}).get(symbol, {})
         if earlier and latest_close is not None:
             close = earlier["close"]
-            change = (latest_close / close - 1) if close and latest_close != close else None
+            earlier_day = earlier.get("date")
+            current_enough = not earlier_day or str(latest) >= earlier_day
+            change = (latest_close / close - 1) if close and current_enough and latest_close != close else None
         # Keep a short overlap so records which mature after review are still detected.
         completed, breaches = outcome_events(connection, symbol, since - timedelta(days=2) if earlier else since)
         prior_completed = set(earlier.get("complete", ()))

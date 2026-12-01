@@ -2,17 +2,19 @@
 
 Pivluma is a Windows desktop application in development for financial forecasting and market analysis.
 
-![Pivluma dashboard showing the wordmark, category filter, Forecast Lab button, and sample price chart](docs/images/pivluma-dashboard.png)
+![Animated walkthrough of the Pivluma dashboard, daily brief and portfolio change report](docs/images/pivluma-overview.gif)
 
-## Download Pivluma 0.25.0
+[View the static dashboard screenshot](docs/images/pivluma-dashboard.png)
+
+## Download Pivluma 0.25.1
 
 | Windows x64 package | How to use it |
 | --- | --- |
-| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.0/Pivluma-0.25.0-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
-| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.0/Pivluma-0.25.0-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
-| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.0/Pivluma-0.25.0-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
+| [Setup EXE](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.1/Pivluma-0.25.1-Windows-Setup.exe) | Installs to `C:\Program Files\Pivluma` and adds a Start menu entry. The desktop shortcut is selected by default. The local model download is optional. Windows requests administrator approval for installation. |
+| [Portable ZIP](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.1/Pivluma-0.25.1-Windows.zip) | Extract the entire archive and run `Pivluma.exe`. Keep the neighboring `_internal` folder. |
+| [Standalone MSI](https://github.com/muratkorayozkan/Pivluma/releases/download/v0.25.1/Pivluma-0.25.1-Windows-Setup.msi) | Install with Windows Installer. To add the local model, use Pivluma Settings after setup. |
 
-The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.25.0)
+The market header reports the closing source, most recent closing date, and the timestamp and mode of the last quote. REST polling, older quotes, ECB reference data, offline history, and sample data have distinct labels. The app opens on BTC/USD. Use the symbol picker to switch instruments or choose **Sample data** to explore offline. The dashboard and built-in analyst support English, Turkish, and Simplified Chinese. [Release notes](https://github.com/muratkorayozkan/Pivluma/releases/tag/v0.25.1)
 
 ## How to read the chart
 
@@ -20,9 +22,9 @@ The market header reports the closing source, most recent closing date, and the 
 | --- | --- |
 | Solid line | Observed closing prices. |
 | Statistical reference | Walk-forward errors and XLSX export describe the statistical forecast. The chart displays observed prices and the optional llama.cpp projection. |
-| Dash-dot line | Optional llama.cpp projection. It uses recent price returns and passes available research scores to the model. Pivluma estimates a small, fading adjustment only when past matched returns support an association. The projection has no separate backtest. Dotted bounds use the local model’s own observed errors when a step has at least 20 eligible forecasts. Other steps use the statistical scenario band. |
+| Dash-dot line | Optional llama.cpp projection. It uses recent price returns and passes available research scores to the model. Pivluma estimates a small, fading adjustment only when past matched returns support an association. Forecast Lab and the forecast tournament can test the projection on historical origins. Dotted bounds use the local model’s own observed errors when a step has at least 20 eligible forecasts. Other steps use the statistical scenario band. |
 
-The screenshot uses synthetic prices and sample research scores. [Research inputs and source labels](#use-news-in-a-forecast)
+The walkthrough and screenshots use example data. [Research inputs and source labels](#use-news-in-a-forecast)
 
 ## Run the desktop app
 
@@ -70,9 +72,9 @@ python -m venv .venv
 .\scripts\build-windows.ps1 -Python .\.venv\Scripts\python.exe
 ```
 
-The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.25.0-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
+The script builds and smoke-tests `dist/Pivluma/Pivluma.exe`, then creates `dist/Pivluma-0.25.1-Windows.zip` and prints its SHA-256 hash. Extract the entire archive and open `Pivluma.exe` inside the extracted folder. Keep the neighboring `_internal` folder with the executable. The build is unsigned and includes its own Python runtime.
 
-To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.25.0-Windows-Setup.exe` and `dist/Pivluma-0.25.0-Windows-Setup.msi`.
+To build the themed Setup EXE and standalone MSI after building the portable package, run `./scripts/build-setup.ps1 -WixBin PATH_TO_WIX_BINARIES` with the WiX 3.14.1 binaries. This creates `dist/Pivluma-0.25.1-Windows-Setup.exe` and `dist/Pivluma-0.25.1-Windows-Setup.msi`.
 
 ## Connect live market data
 

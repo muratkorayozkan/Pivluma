@@ -57,6 +57,26 @@ class DailyTests(unittest.TestCase):
             self.assertEqual((updated.completed, updated.breaches), (1, 1))
             self.assertAlmostEqual(updated.review_move, 122/120-1)
 
+    def test_older_close_does_not_replace_review_baseline(self):
+        today = date.today()
+        previous = today - timedelta(days=1)
+        older = previous - timedelta(days=1)
+        stamp = datetime.now(timezone.utc).isoformat()
+        with closing(sqlite3.connect(":memory:")) as connection:
+            store = DailyStore(connection)
+            audit = AuditStore(connection)
+            store.review(stamp, {"BTC/USD": {"date": str(previous), "close": 120}})
+            audit.track("BTC/USD", "Kraken", [Price(older, 100)])
+            snapshot = store.setting("review_snapshot", {})
+            row = scan_rows(connection, ["BTC/USD"], stamp, today, snapshot)[0]
+            self.assertTrue(row.missing)
+            self.assertIsNone(row.review_move)
+            store.review(stamp, {"BTC/USD": {"date": str(older), "close": 100}})
+            self.assertEqual(store.setting("review_snapshot", {})["BTC/USD"], snapshot["BTC/USD"])
+            audit.track("BTC/USD", "Kraken", [Price(previous, 121)])
+            row = scan_rows(connection, ["BTC/USD"], stamp, today, snapshot)[0]
+            self.assertAlmostEqual(row.review_move, 121 / 120 - 1)
+
     def test_attribution_reconciles_and_exports_numeric_xlsx(self):
         start, end = date(2026,11,24), date(2026,11,26)
         journal = [
