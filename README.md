@@ -210,6 +210,12 @@ The data and forecasting tests use the Python standard library. Run the same com
 
 Commit and push directly to `main`. Update this README when features, setup instructions, or project status change. For each release, update the application version, verify the tests and Windows build, then tag the verified commit on main as vMAJOR.MINOR.PATCH and publish GitHub release notes with the verified Windows x64 ZIP, Setup EXE, and MSI attached.
 
+## License
+
+Pivluma is released under the MIT License. [License text](LICENSE)
+
+Third-party assets retain their own licenses.
+
 The Pivluma wordmark uses Kalam Bold. [Font license](pivluma/fonts/OFL.txt)
 
 The GitHub profile uses the GitHub Mark from Primer Octicons. [Octicons license](pivluma/assets/OCTICONS-LICENSE.txt)

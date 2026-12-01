@@ -35,6 +35,7 @@ try {
         throw 'Could not determine the Pivluma version.'
     }
     $archive = "dist/Pivluma-$version-Windows.zip"
+    Copy-Item -LiteralPath 'LICENSE' -Destination 'dist/Pivluma/LICENSE' -Force
     Compress-Archive -Path 'dist/Pivluma' -DestinationPath $archive -Force
     Get-FileHash -Algorithm SHA256 $archive
 } finally {
