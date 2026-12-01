@@ -95,9 +95,12 @@ class Telegram(QObject):
         self.network = QNetworkAccessManager(self)
         self.pending = set()
         self.config = {}
+        self.load_failed = False
         self.retry_at = 0.
 
     def load(self):
+        self.config = {}
+        self.load_failed = False
         settings = self.window.settings
         if settings is None:
             return
@@ -108,8 +111,10 @@ class Telegram(QObject):
             config = json.loads(dpapi(base64.b64decode(raw, validate=True), False))
             if TOKEN.fullmatch(config["token"]) and type(config["chat"]) is int and config["chat"] > 0:
                 self.config = config
+            else:
+                self.load_failed = True
         except (OSError, ValueError, TypeError, KeyError):
-            self.config = {}
+            self.load_failed = True
 
     def save(self, config):
         settings = self.window.settings
@@ -124,6 +129,7 @@ class Telegram(QObject):
             raise OSError()
         self.cancel()
         self.config = config
+        self.load_failed = False
 
     def cancel(self):
         for reply in tuple(self.pending):
@@ -190,6 +196,9 @@ def phone_dialog(window, parent):
     token = QLineEdit()
     token.setEchoMode(QLineEdit.EchoMode.Password)
     token.setMaxLength(128)
+    def update_token_hint():
+        token.setPlaceholderText(window.text("Saved securely in Windows") if telegram.config else "")
+    update_token_hint()
     form.addRow(window.text("Telegram bot token"), token)
     note = QLabel(window.text("Create a dedicated bot with BotFather. Open the bot in Telegram and send the code below."))
     note.setWordWrap(True)
@@ -211,14 +220,23 @@ def phone_dialog(window, parent):
         checks[kind] = QCheckBox(window.text(label))
         checks[kind].setChecked(kind in telegram.config.get("events", ["price", "band", "daily"]))
         form.addRow(checks[kind])
-    status = QLabel(window.text("Telegram chat paired." if telegram.config else "No Telegram chat paired."))
+    def saved_status():
+        if telegram.load_failed:
+            return "Windows could not load the saved Telegram connection. Pair again."
+        if not telegram.config:
+            return "No Telegram chat paired."
+        if not telegram.config.get("enabled"):
+            return "Telegram connection saved. Notifications are disabled."
+        return "Telegram connection saved. Notifications are enabled."
+
+    status = QLabel(window.text(saved_status()))
     status.setWordWrap(True)
     form.addRow(status)
     test = QPushButton(window.text("Send test notification"))
     remove = QPushButton(window.text("Remove Telegram connection"))
     form.addRow(test)
     form.addRow(remove)
-    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Close)
     form.addRow(buttons)
     paired = telegram.config.copy()
     closed = False
@@ -226,6 +244,17 @@ def phone_dialog(window, parent):
     def show_status(message):
         if not closed:
             status.setText(window.text(message))
+
+    def persist(connection):
+        try:
+            telegram.save(dict(connection, enabled=enabled.isChecked(),
+                               events=[kind for kind, box in checks.items() if box.isChecked()]) if connection else {})
+        except OSError:
+            show_status("Windows could not save the Telegram connection.")
+            return False
+        update_token_hint()
+        show_status(saved_status())
+        return True
 
     def open_bot():
         entered = token.text().strip() or paired.get("token", "")
@@ -262,8 +291,10 @@ def phone_dialog(window, parent):
             if chat is None:
                 show_status("Pairing code not found. Open the correct bot or send the copied command in its private chat.")
                 return
-            paired.update(token=entered, chat=chat)
-            show_status("Telegram chat paired.")
+            candidate = {"token": entered, "chat": chat}
+            if persist(candidate):
+                paired.update(candidate)
+                token.clear()
         telegram.request(entered, "getUpdates", {"allowed_updates": ["message"], "limit": 100, "timeout": 0}, found)
 
     def test_message():
@@ -275,19 +306,16 @@ def phone_dialog(window, parent):
             if not closed:
                 test.setEnabled(True)
                 show_status(error or "Telegram accepted the test notification.")
+                if not error:
+                    status.setText(status.text() + " " + window.text(saved_status()))
         telegram.deliver(paired, window.text("Test notification"), result)
 
     def save():
         if not paired and enabled.isChecked():
             show_status("No Telegram chat paired.")
             return
-        try:
-            telegram.save(dict(paired, enabled=enabled.isChecked(),
-                               events=[kind for kind, box in checks.items() if box.isChecked()]) if paired else {})
-        except OSError:
-            show_status("Windows could not save the Telegram connection.")
-            return
-        dialog.accept()
+        if persist(paired):
+            dialog.accept()
 
     def forget():
         paired.clear()
@@ -295,6 +323,13 @@ def phone_dialog(window, parent):
         enabled.setChecked(False)
         show_status("Connection will be removed when you save.")
 
+    def save_preference(_):
+        if paired:
+            persist(paired)
+
+    enabled.clicked.connect(save_preference)
+    for box in checks.values():
+        box.clicked.connect(save_preference)
     launch.clicked.connect(open_bot)
     copy.clicked.connect(lambda: QApplication.clipboard().setText(code))
     pair.clicked.connect(pair_chat)

@@ -3,6 +3,10 @@
 from pivluma.chinese import CHINESE
 
 TURKISH = {
+    'Saved securely in Windows': 'Windows’ta güvenli biçimde kayıtlı',
+    'Windows could not load the saved Telegram connection. Pair again.': 'Windows kayıtlı Telegram bağlantısını yükleyemedi. Yeniden eşleştirin.',
+    'Telegram connection saved. Notifications are disabled.': 'Telegram bağlantısı kaydedildi. Bildirimler kapalı.',
+    'Telegram connection saved. Notifications are enabled.': 'Telegram bağlantısı kaydedildi. Bildirimler açık.',
     'Open correct bot in Telegram': 'Doğru botu Telegram’da aç',
     'Copy pairing command': 'Eşleştirme komutunu kopyala',
     'Telegram did not return the bot username.': 'Telegram bot kullanıcı adını döndürmedi.',

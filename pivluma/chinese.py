@@ -1,6 +1,10 @@
 """Simplified Chinese desktop translations."""
 
 CHINESE = {
+    'Saved securely in Windows': '已安全保存在 Windows',
+    'Windows could not load the saved Telegram connection. Pair again.': 'Windows 无法加载已保存的 Telegram 连接。请重新配对。',
+    'Telegram connection saved. Notifications are disabled.': 'Telegram 连接已保存。通知已禁用。',
+    'Telegram connection saved. Notifications are enabled.': 'Telegram 连接已保存。通知已启用。',
     'Open correct bot in Telegram': '在 Telegram 打开正确的机器人',
     'Copy pairing command': '复制配对命令',
     'Telegram did not return the bot username.': 'Telegram 未返回机器人用户名。',
