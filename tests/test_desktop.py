@@ -460,6 +460,49 @@ class DashboardTests(unittest.TestCase):
             delete(window)
             self.application.processEvents()
 
+    def test_update_check_timeout_recovers_and_ignores_late_result(self):
+        window = Dashboard(Path("unused.sqlite3"))
+        try:
+            controller = UpdateController(window, window.update_button, Path("Versions"), Mock())
+            with patch("pivluma.update_ui.Thread"):
+                controller.start()
+                old_attempt = controller.attempt
+                self.assertFalse(window.update_button.isEnabled())
+                self.assertEqual(window.update_message, "Checking for updates…")
+                controller.expired()
+                self.assertTrue(window.update_button.isEnabled())
+                self.assertIn("timed out", window.update_message)
+                controller.start()
+                controller.accept_result(old_attempt, "", object())
+                self.assertFalse(window.update_button.isEnabled())
+                controller.accept_result(controller.attempt, "", None)
+                self.assertEqual(window.update_message, "No newer verified update found.")
+        finally:
+            window.close()
+            delete(window)
+            self.application.processEvents()
+
+    def test_update_check_and_download_are_separate(self):
+        window = Dashboard(Path("unused.sqlite3"))
+        try:
+            controller = UpdateController(window, window.update_button, Path("Versions"), Mock())
+            available = Mock(version="0.26.3")
+            with patch("pivluma.update_ui.Thread"):
+                controller.start()
+                controller.accept_result(controller.attempt, "", available)
+                self.assertEqual(window.update_button.text(), "Download update")
+                self.assertIsNone(controller.pending)
+                controller.activate()
+                self.assertEqual(window.update_message, "Downloading and verifying update…")
+                path = Path("Versions/example/Pivluma.exe")
+                controller.accept_result(controller.attempt, "", path)
+                self.assertEqual(controller.pending, ("0.26.3", path))
+                self.assertEqual(window.update_button.text(), "Open update")
+        finally:
+            window.close()
+            delete(window)
+            self.application.processEvents()
+
     def test_update_handoff_requires_confirmation_and_remembers_new_version(self):
         window = Dashboard(Path("unused.sqlite3"))
         try:

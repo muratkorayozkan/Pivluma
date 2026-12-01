@@ -3,6 +3,13 @@
 from pivluma.chinese import CHINESE
 
 TURKISH = {
+    'Checking for updates…': 'Güncellemeler denetleniyor…',
+    'Downloading and verifying update…': 'Güncelleme indiriliyor ve doğrulanıyor…',
+    'Downloading': 'İndiriliyor',
+    'Update available.': 'Güncelleme var.',
+    'Download update': 'Güncellemeyi indir',
+    'Update check timed out. Try again.': 'Güncelleme denetimi zaman aşımına uğradı. Tekrar deneyin.',
+    'Update download timed out. Try again.': 'Güncelleme indirmesi zaman aşımına uğradı. Tekrar deneyin.',
     'Saved securely in Windows': 'Windows’ta güvenli biçimde kayıtlı',
     'Windows could not load the saved Telegram connection. Pair again.': 'Windows kayıtlı Telegram bağlantısını yükleyemedi. Yeniden eşleştirin.',
     'Telegram connection saved. Notifications are disabled.': 'Telegram bağlantısı kaydedildi. Bildirimler kapalı.',

@@ -1,6 +1,13 @@
 """Simplified Chinese desktop translations."""
 
 CHINESE = {
+    'Checking for updates…': '正在检查更新…',
+    'Downloading and verifying update…': '正在下载并验证更新…',
+    'Downloading': '正在下载',
+    'Update available.': '有可用更新。',
+    'Download update': '下载更新',
+    'Update check timed out. Try again.': '检查更新超时。请重试。',
+    'Update download timed out. Try again.': '更新下载超时。请重试。',
     'Saved securely in Windows': '已安全保存在 Windows',
     'Windows could not load the saved Telegram connection. Pair again.': 'Windows 无法加载已保存的 Telegram 连接。请重新配对。',
     'Telegram connection saved. Notifications are disabled.': 'Telegram 连接已保存。通知已禁用。',

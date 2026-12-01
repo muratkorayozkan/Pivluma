@@ -605,7 +605,12 @@ class Dashboard(QMainWindow):
 
     def render_update_status(self):
         message = self.update_message
+        if hasattr(self, "update_action"):
+            self.update_button.setText(self.text(self.update_action))
         states = {
+            "Checking for updates…": ("Checking", QStyle.StandardPixmap.SP_BrowserReload),
+            "Downloading and verifying update…": ("Downloading", QStyle.StandardPixmap.SP_ArrowDown),
+            "Update available.": ("Available", QStyle.StandardPixmap.SP_ArrowDown),
             "Checking and preparing updates…": ("Checking", QStyle.StandardPixmap.SP_BrowserReload),
             "No newer verified update found.": ("Up to date", QStyle.StandardPixmap.SP_DialogApplyButton),
             "Update ready.": ("Available", QStyle.StandardPixmap.SP_ArrowDown),

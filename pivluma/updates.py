@@ -126,7 +126,7 @@ def _extract(archive_path: Path, output: Path) -> None:
         raise ValueError("Update archive does not contain a complete Windows application.")
 
 
-def prepare_update(update: Update, root: Path) -> Path:
+def prepare_update(update: Update, root: Path, *, cancelled=lambda: False) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".staging-", dir=root) as directory:
         stage = Path(directory)
@@ -138,13 +138,15 @@ def prepare_update(update: Update, root: Path) -> Path:
         with urlopen(request, timeout=20) as source, archive.open("wb") as destination:
             while chunk := source.read(1024 * 1024):
                 size += len(chunk)
-                if size > update.size or monotonic() > deadline:
+                if cancelled() or size > update.size or monotonic() > deadline:
                     raise ValueError("Update download exceeded its size or time limit.")
                 digest.update(chunk)
                 destination.write(chunk)
         if size != update.size or digest.hexdigest() != update.sha256:
             raise ValueError("Update package failed verification.")
         _extract(archive, stage)
+        if cancelled():
+            raise TimeoutError("Update preparation was cancelled.")
         target = root / f"{update.version}-{uuid4().hex}"
         (stage / "Pivluma").rename(target)
     return target / "Pivluma.exe"
